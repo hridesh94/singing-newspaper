@@ -1,0 +1,692 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head><script>(function(){
+  function makeStore(){
+    var data = {};
+    var api = {
+      getItem: function(k){ return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+      setItem: function(k, v){ data[k] = String(v); },
+      removeItem: function(k){ delete data[k]; },
+      clear: function(){ data = {}; },
+      key: function(i){ return Object.keys(data)[i] || null; }
+    };
+    Object.defineProperty(api, 'length', { get: function(){ return Object.keys(data).length; } });
+    return api;
+  }
+  function tryShim(name){
+    var works = false;
+    try { works = !!window[name] && typeof window[name].getItem === 'function'; void window[name].length; }
+    catch (_) { works = false; }
+    if (works) return;
+    try { Object.defineProperty(window, name, { configurable: true, value: makeStore() }); }
+    catch (_) { try { window[name] = makeStore(); } catch (__) {} }
+  }
+  tryShim('localStorage');
+  tryShim('sessionStorage');
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Singing Newspaper: Echoes of the Sarangi</title>
+    <style>
+        :root {
+            /* Editorial — Monocle / FT magazine palette */
+            --bg:      oklch(97% 0.012 80);
+            --surface: oklch(99% 0.005 80);
+            --fg:      oklch(20% 0.02 60);
+            --muted:   oklch(48% 0.015 60);
+            --border:  oklch(89% 0.012 80);
+            --accent:  oklch(58% 0.16 35);
+
+            --font-display: 'Iowan Old Style', 'Charter', Georgia, serif;
+            --font-body:    -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            --font-mono:    'JetBrains Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+
+            --max-width: 720px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(circle at 15% 8%, oklch(92% 0.03 70 / 0.55), transparent 26rem),
+                linear-gradient(180deg, oklch(98% 0.01 80), var(--bg) 42rem);
+            color: var(--fg);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+            overflow-x: hidden;
+        }
+
+        /* Typography */
+        h1, h2, h3 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            line-height: 1.1;
+            text-wrap: balance;
+        }
+
+        h1 { font-size: clamp(3rem, 7.6vw, 5.85rem); margin-bottom: 1.35rem; letter-spacing: -0.02em; }
+        h2 { font-size: 2.8rem; margin-bottom: 2rem; border-top: 1px solid var(--border); padding-top: 3rem; margin-top: 6rem; }
+        h3 { font-size: 1.5rem; margin-bottom: 1rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; font-family: var(--font-mono); font-size: 0.8rem; }
+
+        p {
+            font-size: 1.125rem;
+            margin-bottom: 1.8rem;
+            max-width: var(--max-width);
+            text-wrap: pretty;
+        }
+
+        /* Cinematic Hero Section */
+        .hero {
+            position: relative;
+            min-height: 100dvh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            background-color: oklch(12% 0.012 60);
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 110%;
+            z-index: 0;
+            background-image: url('https://res.cloudinary.com/dj7hwtgxy/image/upload/v1777890774/Person_Playing_Sarangi_ztejb3.jpg');
+            background-size: cover;
+            background-position: center 34%;
+            opacity: 0.9;
+            filter: grayscale(8%) sepia(8%) contrast(1.04) saturate(0.92);
+            transform: scale(1.015);
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background:
+                radial-gradient(ellipse at 50% 38%, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.24) 44%, rgba(0,0,0,0.56) 100%),
+                linear-gradient(90deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.18) 38%, rgba(0,0,0,0.32) 100%),
+                linear-gradient(to bottom,
+                    rgba(0,0,0,0.52) 0%,
+                    rgba(0,0,0,0.18) 44%,
+                    rgba(0,0,0,0.58) 78%,
+                    oklch(20% 0.02 60 / 0.68) 88%,
+                    var(--bg) 100%
+                );
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: min(900px, 86vw);
+            color: #fff;
+        }
+
+        .hero h1 { color: #fff; text-shadow: 0 5px 18px rgba(0,0,0,0.48); }
+        .hero .kicker { color: var(--accent); font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.38em; text-transform: uppercase; margin-bottom: 1.75rem; display: block; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+        .hero .deck { font-size: clamp(1.08rem, 2.2vw, 1.48rem); color: rgba(255,255,255,0.95); max-width: 620px; margin: 0 auto 3rem auto; font-style: italic; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 5vh;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            overflow: hidden;
+            z-index: 3;
+        }
+
+        .scroll-indicator::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--accent);
+            animation: scroll-line 2s infinite ease-in-out;
+        }
+
+        @keyframes scroll-line {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        /* Main Content Layout */
+        main { position: relative; z-index: 10; }
+        section { padding: clamp(6rem, 9vw, 9rem) 2rem; display: flex; flex-direction: column; align-items: center; }
+        .container { width: 100%; max-width: var(--max-width); }
+
+        /* Media Blocks */
+        .media-block {
+            width: calc(100vw - 4rem);
+            max-width: 1240px;
+            margin: 4rem auto;
+            background: var(--surface);
+            padding: 2.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .media-image { width: 100%; height: auto; display: block; border: 1px solid var(--border); }
+        .caption { font-size: 0.9rem; color: var(--muted); margin-top: 1.5rem; font-style: italic; max-width: 800px; line-height: 1.6; }
+
+        /* Carousel Styles */
+        .carousel { position: relative; width: 100%; overflow: hidden; }
+        .carousel-track { display: flex; transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1); }
+        .slide { min-width: 100%; display: flex; flex-direction: column; align-items: center; }
+        .slide img { width: 100%; height: auto; object-fit: contain; border: 1px solid var(--border); }
+
+        .carousel-nav { display: flex; justify-content: center; gap: 1.5rem; margin-top: 2.5rem; }
+        .nav-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--fg);
+            padding: 0.6rem 1.2rem;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .nav-btn:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); transform: translateY(-1px); }
+        .nav-btn:active { transform: translateY(0); }
+        .nav-btn:focus-visible, .audio-play:focus-visible, footer a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+        .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        /* Audio Interaction */
+        .audio-block {
+            position: relative;
+            background: var(--fg);
+            color: var(--bg);
+            padding: 5rem 3rem;
+            margin: 6rem 0;
+            border-radius: 2px;
+            display: flex;
+            gap: 3rem;
+            align-items: center;
+            width: 100%;
+            max-width: 900px;
+            overflow: hidden;
+        }
+
+        .video-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+        .video-container video { width: 100%; height: 100%; object-fit: cover; opacity: 0.35; transition: opacity 0.8s ease; }
+        .audio-block.playing .video-container video { opacity: 0.75; }
+        .video-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: oklch(20% 0.05 45 / 0.8); z-index: 1; }
+
+        .audio-content { position: relative; z-index: 2; display: flex; gap: 3rem; align-items: center; width: 100%; }
+        .audio-play {
+            width: 84px; height: 84px; border-radius: 50%; border: 2px solid var(--accent); background: transparent;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); flex-shrink: 0;
+        }
+        .audio-play:hover { background: var(--accent); transform: scale(1.1); }
+        .audio-play::after { content: ""; width: 0; height: 0; border-top: 14px solid transparent; border-bottom: 14px solid transparent; border-left: 22px solid var(--bg); margin-left: 8px; }
+        .audio-play.playing::after { border: none; width: 24px; height: 28px; border-left: 8px solid var(--bg); border-right: 8px solid var(--bg); margin-left: 0; content: ""; }
+
+        .audio-info h4 { font-family: var(--font-display); font-size: 1.8rem; margin-bottom: 0.5rem; color: var(--bg); }
+        .audio-info span { font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.2em; display: block; margin-bottom: 0.5rem; }
+        .audio-info p { font-size: 1.1rem; color: var(--bg); opacity: 0.85; margin-bottom: 0; }
+
+        /* Process Flow */
+        .process-flow {
+            position: relative;
+            margin: 4.5rem 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1rem;
+            border-top: 1px solid var(--border);
+            padding-top: 2.75rem;
+            width: min(1100px, calc(100vw - 4rem));
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .process-flow::before {
+            content: "";
+            position: absolute;
+            top: 2.75rem;
+            left: 3rem;
+            right: 3rem;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, oklch(62% 0.08 45 / 0.5), transparent);
+        }
+
+        .step {
+            position: relative;
+            min-height: 17rem;
+            padding: 3.25rem 1.25rem 1.35rem;
+            border-left: 1px solid var(--border);
+            background:
+                linear-gradient(180deg, oklch(99% 0.006 80 / 0.76), oklch(95% 0.014 80 / 0.42)),
+                linear-gradient(135deg, oklch(58% 0.16 35 / 0.08), transparent 42%);
+            transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.32s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .step::before {
+            content: "";
+            position: absolute;
+            top: 2.4rem;
+            left: 1.25rem;
+            width: 0.72rem;
+            height: 0.72rem;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 0 0.55rem oklch(58% 0.16 35 / 0.13);
+            transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .step::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-top: 1px solid oklch(58% 0.16 35 / 0.4);
+            opacity: 0;
+            transform: scaleX(0.7);
+            transform-origin: left;
+            transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+
+        .step:hover {
+            transform: translateY(-0.45rem);
+            border-color: oklch(58% 0.16 35 / 0.35);
+            background:
+                linear-gradient(180deg, oklch(99% 0.006 80 / 0.94), oklch(95% 0.014 80 / 0.62)),
+                linear-gradient(135deg, oklch(58% 0.16 35 / 0.14), transparent 48%);
+        }
+
+        .step:hover::before { transform: scale(1.18); box-shadow: 0 0 0 0.7rem oklch(58% 0.16 35 / 0.16); }
+        .step:hover::after { opacity: 1; transform: scaleX(1); }
+
+        .step-num {
+            display: block;
+            margin-bottom: 3.5rem;
+            color: oklch(58% 0.16 35 / 0.74);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 0.18em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .step p {
+            max-width: none;
+            margin-bottom: 0;
+            font-size: 0.98rem;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
+        .step p strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; line-height: 1.12; margin-bottom: 0.75rem; color: var(--fg); }
+
+        /* Decorative */
+        .pull-quote { font-family: var(--font-display); font-size: 2.2rem; border-left: 4px solid var(--accent); padding: 1rem 0 1rem 3rem; margin: 6rem 0; max-width: 680px; font-style: italic; line-height: 1.3; }
+        .drop-cap::first-letter { font-family: var(--font-display); font-size: 6rem; float: left; line-height: 0.8; padding: 0.5rem 1rem 0.2rem 0; color: var(--accent); }
+
+        footer {
+            position: relative;
+            margin-top: 3rem;
+            background:
+                linear-gradient(180deg, transparent 0%, oklch(94% 0.014 80 / 0.75) 24%, oklch(92% 0.016 80) 100%);
+        }
+
+        footer::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(90deg, oklch(20% 0.02 60 / 0.045) 1px, transparent 1px);
+            background-size: 7.5rem 100%;
+            mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+            pointer-events: none;
+        }
+
+        footer a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 2.4rem;
+            transition: color 0.24s ease, border-color 0.24s ease, transform 0.24s ease;
+        }
+
+        footer a:hover {
+            color: var(--fg) !important;
+            border-color: var(--fg) !important;
+            transform: translateY(-1px);
+        }
+
+        .credits-panel {
+            position: relative;
+            width: min(1080px, calc(100vw - 4rem));
+            margin: 0 auto;
+            padding: 5rem 2rem 5.5rem;
+            border-top: 1px solid oklch(20% 0.02 60 / 0.18);
+        }
+
+        .credits-header {
+            display: grid;
+            grid-template-columns: minmax(12rem, 0.62fr) minmax(28rem, 1.38fr);
+            align-items: start;
+            gap: 3.5rem;
+            margin-bottom: 3.25rem;
+        }
+
+        .credits-panel h3 {
+            margin: 0;
+            padding-top: 0.25rem;
+        }
+
+        .credits-summary {
+            max-width: 42rem;
+            margin: 0 !important;
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
+
+        .credits-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 2.75rem;
+        }
+
+        .credit-group h4 {
+            margin-bottom: 1rem;
+            color: var(--fg);
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 400;
+        }
+
+        .credit-group ul {
+            display: grid;
+            gap: 0.85rem;
+            list-style: none;
+        }
+
+        .credit-group a {
+            display: inline;
+            min-height: auto;
+            color: var(--muted);
+            border-bottom: 1px solid transparent;
+            font-size: 0.92rem;
+            line-height: 1.45;
+            text-decoration: none;
+        }
+
+        .credit-group a:hover {
+            color: var(--accent) !important;
+            border-color: var(--accent) !important;
+        }
+
+        @media (max-width: 1040px) and (min-width: 769px) {
+            .process-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(760px, calc(100vw - 4rem)); }
+            .process-flow::before { display: none; }
+            .step { min-height: 14rem; }
+            .credits-header { grid-template-columns: minmax(10rem, 0.7fr) minmax(22rem, 1.3fr); }
+            .credits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 3rem; }
+            .audio-content { flex-direction: column; text-align: center; gap: 2rem; }
+            .media-block { width: calc(100vw - 2rem); padding: 1.25rem; }
+            .process-flow { width: 100%; left: auto; transform: none; grid-template-columns: 1fr; gap: 1.25rem; }
+            .process-flow::before { display: none; }
+            .step { min-height: auto; }
+            .credits-panel { width: 100%; padding: 4rem 2rem; }
+            .credits-header { display: block; margin-bottom: 3rem; }
+            .credits-panel h3, .credits-summary { margin-bottom: 1.5rem !important; }
+            .credits-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="hero" data-od-id="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <span class="kicker">An Oral History of Nepal</span>
+            <h1>The Singing Newspaper</h1>
+            <p class="deck">Tracing the vanishing echoes of the Sarangi and the nomadic Gaine messengers who carried the nation's pulse.</p>
+        </div>
+        <div class="scroll-indicator"></div>
+    </header>
+
+    <main>
+        <section id="introduction">
+            <div class="container">
+                <p class="drop-cap">The Gaine or Gandarva community of Nepal is best understood not simply as a group of “folk musicians,” but as a small Dalit musician caste whose hereditary labor historically joined music, mobility, news circulation, moral commentary, and low-status service.</p>
+                <p>For centuries, the Gaine musicians were the living arteries of Nepali information. Moving along repeated village routes, they announced themselves at gates and windows, performing songs about battles, disasters, scandals, and social pain.</p>
+            </div>
+        </section>
+
+        <!-- Archival Carousel -->
+        <section class="media-block" data-od-id="archival-carousel">
+            <h3 style="margin-bottom: 2rem;">Archival Records</h3>
+            <div class="carousel" id="historyCarousel">
+                <div class="carousel-track" id="carouselTrack">
+                    <!-- Slide 1 -->
+                    <div class="slide">
+                        <img src="https://res.cloudinary.com/dj7hwtgxy/image/upload/v1777891148/1_ltse0u.png" alt="Traveling minstrels 1965-1966">
+                        <p class="caption"><strong>1965-1966</strong>: Left: A traveling minstrel group singing national news in 1966 (Carl Hosticka). Right: A Gaine playing sarangi on the path to Bandipur, 1965 (Bill Hanson). Courtesy: Nepal Peace Corps.</p>
+                    </div>
+                    <!-- Slide 2 -->
+                    <div class="slide">
+                        <img src="https://res.cloudinary.com/dj7hwtgxy/image/upload/v1777891148/2_mbblnv.png" alt="Sarangi players 1950s-1970s">
+                        <p class="caption"><strong>Archival Portraits</strong>: Left: A musician with his sarangi, 1950s-70s (DirghaMan/GaneshMan Foundation). Right: A player in Pokhara, 1973 (Tod Ragsdale).</p>
+                    </div>
+                    <!-- Slide 3 -->
+                    <div class="slide">
+                        <img src="https://res.cloudinary.com/dj7hwtgxy/image/upload/v1777891150/3_hnaai3.png" alt="Gaine short film still">
+                        <p class="caption">A frame from the 2019 short film <em>Gaine</em> by Pradeep Dhakal, documenting the contemporary state of the traveling minstrel tradition.</p>
+                    </div>
+                    <!-- Slide 4 -->
+                    <div class="slide">
+                        <img src="https://res.cloudinary.com/dj7hwtgxy/image/upload/v1777891148/4_dy5ljh.png" alt="Lamjung 1964">
+                        <p class="caption"><strong>Lamjung, 1964</strong>: A Gaine minstrel performing for listeners on a village porch. Photo by Don Messerschmidt.</p>
+                    </div>
+                    <!-- Slide 5 -->
+                    <div class="slide">
+                        <img src="https://res.cloudinary.com/dj7hwtgxy/image/upload/v1777891148/5_yu7rzk.png" alt="Making of Sarangi">
+                        <p class="caption">The craft of the instrument: Still from Pradeep Dhakal's <em>Gaine</em> (2019) showing the traditional construction of a sarangi.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-nav">
+                <button class="nav-btn" id="prevBtn" disabled>← Previous</button>
+                <button class="nav-btn" id="nextBtn">Next →</button>
+            </div>
+        </section>
+
+        <section id="chapter-1">
+            <div class="container">
+                <h3>Chapter I</h3>
+                <h2>Heavenly Origins & The Caste Paradox</h2>
+                <p>The early history of the community is layered with myth and sacred genealogies. Traditions link the Gandharvas to heavenly musicians in Indra’s court, while migration traditions connect them to western hill courts and Rajput-era movement from Rajasthan.</p>
+                <blockquote class="pull-quote">"The result is a layered history in which sacred prestige and caste stigma coexisted, and the sarangi became the hinge joining the two."</blockquote>
+                <p>Despite their divine associations, the Gaine remain a marginalized Dalit caste. The name "Gaine" itself, deriving from "singer," has often carried a stigma associated with begging and low ritual rank. Today, the community increasingly prefers the term "Gandharva" to reclaim their sacred dignity.</p>
+            </div>
+        </section>
+
+        <!-- Track 01 -->
+        <section class="audio-block" data-od-id="audio-greeting" id="track01Block">
+            <div class="video-container">
+                <video id="track01Video" preload="metadata" playsinline loop>
+                    <source src="https://res.cloudinary.com/dj7hwtgxy/video/upload/v1777881469/Bahini_Namaskar_Hello_Little_Sister_720p_qlcjzy.mp4" type="video/mp4">
+                </video>
+            </div>
+            <div class="video-overlay"></div>
+            <div class="audio-content">
+                <button class="audio-play" id="track01Play" aria-label="Play Track 1"></button>
+                <div class="audio-info">
+                    <span>Performance Archive</span>
+                    <h4>Bahini, Namaskar (The Greeting)</h4>
+                    <p>The traditional threshold song performed to open a channel between the messenger and the household.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="chapter-2">
+            <div class="container">
+                <h3>Chapter II</h3>
+                <h2>The Portable Archive</h2>
+                <p>The Nepali sarangi is not merely an instrument; it is a technology of social circulation. Made from <i>khirro</i> wood and covered in skin, it is designed for portability and direct melodic delivery, mimicking the nuances of the human voice.</p>
+            </div>
+        </section>
+
+        <section class="media-block" data-od-id="instrument-anatomy">
+            <h3>The Anatomy</h3>
+            <img src="https://res.cloudinary.com/dj7hwtgxy/image/upload/v1777890103/ChatGPT_Image_May_4_2026_04_05_54_PM_jimqcf.png" alt="Anatomy of a Nepali Sarangi" class="media-image">
+            <p class="caption">Technical details of the Sarangi: khirro wood body, horsehair bow, and the four primary strings that define its resonant voice.</p>
+        </section>
+
+        <section id="chapter-3">
+            <div class="container">
+                <h3>Chapter III</h3>
+                <h2>The Messenger's Threshold</h2>
+                <p>In the research, the threshold appears as the hinge of an older village communication circuit. A Gaine singer did not simply arrive and perform; he opened a channel, traded song for listening, rice, or coins, and left behind a story that could travel through courtyards, markets, schools, and family memory.</p>
+                <div class="process-flow">
+                    <div class="step">
+                        <span class="step-num">01</span>
+                        <p><strong>Itinerant Arrival:</strong> Musicians move along repeated village routes, reaching the chautara or market.</p>
+                    </div>
+                    <div class="step">
+                        <span class="step-num">02</span>
+                        <p><strong>Threshold Greeting:</strong> A song like <i>Bahini, Namaskar</i> opens a social channel at the gate.</p>
+                    </div>
+                    <div class="step">
+                        <span class="step-num">03</span>
+                        <p><strong>The Exchange:</strong> Information is bartered for rice or coins, creating a moral bond between singer and listener.</p>
+                    </div>
+                    <div class="step">
+                        <span class="step-num">04</span>
+                        <p><strong>Community Retelling:</strong> The story is redistributed through the shared oral memory of the village.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Track 02 -->
+        <section class="audio-block" data-od-id="audio-ballad" id="track02Block">
+            <div class="video-container">
+                <video id="track02Video" preload="metadata" playsinline loop>
+                    <source src="https://res.cloudinary.com/dj7hwtgxy/video/upload/v1777890407/Chhori_Mareko_Ballad_of_the_Murdered_Dau_720p_yg7i3u.mp4" type="video/mp4">
+                </video>
+            </div>
+            <div class="video-overlay"></div>
+            <div class="audio-content">
+                <button class="audio-play" id="track02Play" aria-label="Play Track 2"></button>
+                <div class="audio-info">
+                    <span>Performance Archive</span>
+                    <h4>Chhori Mareko (A Moral Bulletin)</h4>
+                    <p>A narrative ballad recounting a local tragedy, capturing the "singing newspaper" in its most critical societal role.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="chapter-4">
+            <div class="container">
+                <h3>Chapter IV</h3>
+                <h2>Vanishing Echoes</h2>
+                <p>The erosion of this circuit is a complex weave of media change and caste discrimination. Radio, television, and now digital media have made the "singing newspaper" feel obsolete to some, while urban migration and occupational shifts have pulled younger generations away from the traditional routes.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer data-od-id="footer">
+        <div class="credits-panel" id="credits">
+            <div class="credits-header">
+                <h3>Credits & Sources</h3>
+                <p class="credits-summary">Based on the research report "Gaine Musicians, the Nepali Sarangi, and the Vanishing Messenger Circuit." This essay draws from archival recordings, museum catalogues, community preservation work, official reports, and scholarship on Gandharva/Gaine music, caste, livelihood, and digital change.</p>
+            </div>
+            <div class="credits-grid">
+                <div class="credit-group">
+                    <h4>Archives & Community</h4>
+                    <ul>
+                        <li><a href="https://folkways.si.edu/the-gaines-of-nepal/world/music/album/smithsonian" target="_blank" rel="noopener">Smithsonian Folkways: <em>The Gaines of Nepal</em> (1982)</a></li>
+                        <li><a href="https://musicmuseumnepal.org/saarangi/" target="_blank" rel="noopener">Music Museum of Nepal: "Saarangi"</a></li>
+                        <li><a href="https://projectsarangi.com/" target="_blank" rel="noopener">Project Sarangi</a></li>
+                        <li><a href="https://www.sarangighar.com/learn" target="_blank" rel="noopener">Sarangi Ghar lessons and history</a></li>
+                    </ul>
+                </div>
+                <div class="credit-group">
+                    <h4>Research</h4>
+                    <ul>
+                        <li><a href="https://www.nepjol.info/index.php/jdse/article/download/27960/23068/82826" target="_blank" rel="noopener">Bharat Raj Dhakal: "Gandharva: Origin and Performing Arts"</a></li>
+                        <li><a href="https://nepjol.info/index.php/DSAJ/article/view/41929/31915" target="_blank" rel="noopener">Saroj Raj Panta: "Gandharva and Their Livelihood in Baglung District, Nepal"</a></li>
+                        <li><a href="https://hsssjournal.com/wp-content/uploads/2024/06/5-2023-Vol-12-Issue-2-Sunil-Kalai-Rochelle-Ann-Lepcha-Shalinta-Rai-1.pdf" target="_blank" rel="noopener">Sunil Kalai, Rochelle Ann Lepcha, and Shalinta Rai: "The Gaines and the Sarangi"</a></li>
+                        <li><a href="https://researchportal.helsinki.fi/en/publications/nobody-should-be-forced-to-make-a-living-by-begging-social-exclus/" target="_blank" rel="noopener">Pirkko Moisala: "Nobody Should be Forced to Make a Living by Begging"</a></li>
+                    </ul>
+                </div>
+                <div class="credit-group">
+                    <h4>Official Context</h4>
+                    <ul>
+                        <li><a href="https://microdata.nsonepal.gov.np/index.php/catalog/124/related-materials" target="_blank" rel="noopener">National Statistics Office: 2021 Census materials</a></li>
+                        <li><a href="https://lawcommission.gov.np/content/12747/12747-the-caste-based-discriminati/" target="_blank" rel="noopener">Nepal Law Commission: Caste-based Discrimination and Untouchability Act</a></li>
+                        <li><a href="https://www.wipo.int/wipolex/edocs/lexdocs/laws/en/np/np029en.html" target="_blank" rel="noopener">The Constitution of Nepal (2015)</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Carousel Logic
+        const track = document.getElementById('carouselTrack');
+        const nextBtn = document.getElementById('nextBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const slides = Array.from(track.children);
+        let currentIndex = 0;
+
+        function updateCarousel() {
+            if (!track) return;
+            track.style.transform = `translateX(-${currentIndex * 100}%)`;
+            if (prevBtn) prevBtn.disabled = currentIndex === 0;
+            if (nextBtn) nextBtn.disabled = currentIndex === slides.length - 1;
+        }
+
+        if (nextBtn) nextBtn.addEventListener('click', () => { if (currentIndex < slides.length - 1) { currentIndex++; updateCarousel(); } });
+        if (prevBtn) prevBtn.addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; updateCarousel(); } });
+
+        // Video Logic
+        function setupVideo(playBtnId, videoId, blockId) {
+            const btn = document.getElementById(playBtnId);
+            const video = document.getElementById(videoId);
+            const block = document.getElementById(blockId);
+            if (!btn || !video) return;
+            btn.addEventListener('click', () => {
+                if (video.paused) {
+                    document.querySelectorAll('video').forEach(v => { v.pause(); v.closest('.audio-block').classList.remove('playing'); v.closest('.audio-block').querySelector('.audio-play').classList.remove('playing'); });
+                    video.play(); btn.classList.add('playing'); block.classList.add('playing');
+                } else { video.pause(); btn.classList.remove('playing'); block.classList.remove('playing'); }
+            });
+        }
+
+        setupVideo('track01Play', 'track01Video', 'track01Block');
+        setupVideo('track02Play', 'track02Video', 'track02Block');
+        updateCarousel();
+    </script>
+</body>
+</html>
